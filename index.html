@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Fleet Check</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+/* ── Reset & Variables ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:        #1c1007;
+  --surface:   #2b1e0c;
+  --surface2:  #3d2c14;
+  --border:    #4a3520;
+  --accent:    #d4a030;
+  --accent-d:  #d97706;
+  --green:     #22c55e;
+  --red:       #ef4444;
+  --blue:      #3b82f6;
+  --text:      #f0e4cc;
+  --muted:     #a08060;
+  --font-head: 'Barlow Condensed', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+  --radius:    6px;
+  --shadow:    0 4px 24px rgba(0,0,0,0.4);
+}
+
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  min-height: 100vh;
+  line-height: 1.5;
+}
+
+/* ── Layout ── */
+.app-header {
+  background: var(--surface);
+  border-bottom: 2px solid var(--accent);
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 56px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.app-logo {
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 22px;
+  letter-spacing: 2px;
+  color: var(--accent);
+  text-transform: uppercase;
+}
+
+.app-logo span { color: var(--text); }
+
+.nav-tabs {
+  display: flex;
+  gap: 2px;
+  margin-left: auto;
+}
+
+.nav-tab {
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  color: var(--muted);
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 6px 14px;
+  cursor: pointer;
+  transition: color .15s, border-color .15s;
+}
+
+.nav-tab:hover { color: var(--text); }
+.nav-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+.view { display: none; padding: 24px 16px 48px; max-width: 720px; margin: 0 auto; }
+.view.active { display: block; }
+
+/* ── Cards ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.card-title {
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 16px;
+}
+
+/* ── Form Elements ── */
+label {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 6px;
+  margin-top: 14px;
+}
+
+label:first-child { margin-top: 0; }
+
+input[type="text"],
+input[type="email"],
+select {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  padding: 10px 12px;
+  outline: none;
+  transition: border-color .15s;
+  appearance: none;
+}
+
+input:focus, select:focus { border-color: var(--accent); }
+
+select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 36px;
+  cursor: pointer;
+}
+
+/* ── Buttons ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+  padding: 11px 20px;
+  transition: opacity .15s, transform .1s;
+}
+
+.btn:active { transform: scale(0.97); }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+.btn-accent  { background: var(--accent);  color: #000; }
+.btn-green   { background: var(--green);   color: #000; }
+.btn-red     { background: var(--red);     color: #fff; }
+.btn-blue    { background: var(--blue);    color: #fff; }
+.btn-ghost   { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+.btn-full    { width: 100%; margin-top: 12px; }
+
+.btn-accent:hover  { background: var(--accent-d); }
+
+/* ── Action Toggle ── */
+.action-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.action-btn {
+  padding: 14px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--muted);
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  cursor: pointer;
+  text-align: center;
+  transition: all .15s;
+}
+
+.action-btn.selected-checkout { border-color: var(--green); color: var(--green); background: rgba(34,197,94,.08); }
+.action-btn.selected-checkin  { border-color: var(--red);   color: var(--red);   background: rgba(239,68,68,.08); }
+
+/* ── Photo Grid ── */
+.photo-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.photo-slot {
+  position: relative;
+  aspect-ratio: 4/3;
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color .15s;
+  background: var(--bg);
+}
+
+.photo-slot:hover { border-color: var(--accent); }
+.photo-slot.has-photo { border-style: solid; border-color: var(--accent); }
+.photo-slot.required-slot.empty-required { border-color: var(--red); }
+
+.photo-slot input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+  border: none;
+  padding: 0;
+}
+
+.slot-label {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(0,0,0,0.75);
+  font-size: 10px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--text);
+  padding: 4px 6px;
+  text-align: center;
+}
+
+.slot-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.slot-placeholder svg { opacity: 0.3; }
+.slot-placeholder .req-badge {
+  font-family: var(--font-head);
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: var(--red);
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+.slot-preview {
+  position: absolute;
+  inset: 0;
+  object-fit: cover;
+  width: 100%;
+  height: 100%;
+  display: none;
+}
+
+.slot-clear {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 22px;
+  height: 22px;
+  background: rgba(0,0,0,0.8);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 10;
+}
+
+.photo-slot.has-photo .slot-placeholder { display: none; }
+.photo-slot.has-photo .slot-preview     { display: block; }
+.photo-slot.has-photo .slot-clear       { display: flex; }
+
+/* ── Section Divider ── */
+.section-sep {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 20px 0;
+}
+
+/* ── Progress ── */
+.progress-wrap {
+  display: none;
+  margin-top: 16px;
+}
+
+.progress-wrap.visible { display: block; }
+
+.progress-bar {
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 2px;
+  width: 0%;
+  transition: width .3s;
+}
+
+.progress-label {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 6px;
+  text-align: center;
+}
+
+/* ── Toast ── */
+#toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 20px;
+  font-family: var(--font-head);
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  z-index: 999;
+  transition: transform .25s;
+  pointer-events: none;
+}
+
+#toast.show { transform: translateX(-50%) translateY(0); }
+#toast.success { border-color: var(--green); color: var(--green); }
+#toast.error   { border-color: var(--red);   color: var(--red);   }
+
+/* ── Vehicle List (Admin) ── */
+.vehicle-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 8px;
+}
+
+.vehicle-plate {
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: 2px;
+  color: var(--text);
+  flex: 1;
+}
+
+.vehicle-color-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.vehicle-color-text {
+  font-size: 12px;
+  color: var(--muted);
+  flex: 1;
+}
+
+.del-btn {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--red);
+  font-size: 16px;
+  width: 30px;
+  height: 30px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background .15s;
+}
+
+.del-btn:hover { background: rgba(239,68,68,.1); }
+
+/* ── History ── */
+.log-entry {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  margin-bottom: 12px;
+}
+
+.log-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.log-action {
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 3px;
+}
+
+.log-action.CHECKOUT { background: rgba(34,197,94,.15); color: var(--green); }
+.log-action.CHECKIN  { background: rgba(239,68,68,.15);  color: var(--red);   }
+
+.log-ts    { font-size: 12px; color: var(--muted); }
+.log-email { font-size: 12px; color: var(--muted); margin-left: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 160px; }
+
+.thumb-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.thumb-wrap {
+  position: relative;
+  width: 72px;
+}
+
+.thumb-wrap img {
+  width: 72px;
+  height: 54px;
+  object-fit: cover;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: border-color .15s;
+}
+
+.thumb-wrap img:hover { border-color: var(--accent); }
+
+.thumb-label {
+  font-size: 8px;
+  letter-spacing: 0.3px;
+  color: var(--muted);
+  text-align: center;
+  text-transform: uppercase;
+  margin-top: 3px;
+  line-height: 1.2;
+}
+
+/* ── Lightbox ── */
+#lightbox {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.9);
+  z-index: 500;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+#lightbox.open { display: flex; }
+
+#lightbox img {
+  max-width: 100%;
+  max-height: 90vh;
+  border-radius: var(--radius);
+  object-fit: contain;
+}
+
+#lightbox-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  color: var(--text);
+  font-size: 20px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── Admin PIN Modal ── */
+#pin-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.85);
+  z-index: 300;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+#pin-modal.open { display: flex; }
+
+.pin-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px 24px;
+  width: 100%;
+  max-width: 340px;
+}
+
+.pin-box h2 {
+  font-family: var(--font-head);
+  font-size: 20px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+
+.pin-box p { font-size: 12px; color: var(--muted); margin-bottom: 16px; }
+
+.pin-input {
+  letter-spacing: 6px;
+  text-align: center;
+  font-size: 20px;
+}
+
+/* ── Color Swatch input ── */
+.color-row { display: flex; gap: 8px; align-items: flex-end; }
+.color-row input[type="color"] {
+  width: 42px;
+  height: 40px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 3px;
+  background: var(--bg);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.color-row input[type="text"] { flex: 1; }
+
+/* ── SS Link ── */
+.ss-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--blue);
+  text-decoration: none;
+  margin-top: 8px;
+}
+
+.ss-link:hover { text-decoration: underline; }
+
+/* ── Empty state ── */
+.empty {
+  text-align: center;
+  padding: 32px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* ── Responsive adjustments ── */
+@media (max-width: 480px) {
+  .app-logo { font-size: 18px; }
+  .nav-tab  { font-size: 11px; padding: 6px 10px; }
+  .photo-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── Header ── -->
+<header class="app-header">
+  <div class="app-logo">Fleet<span>Check</span></div>
+  <nav class="nav-tabs">
+    <button class="nav-tab active" onclick="switchTab('staff')">Staff</button>
+    <button class="nav-tab"       onclick="switchTab('history')">History</button>
+    <button class="nav-tab"       onclick="openAdmin()">Admin</button>
+  </nav>
+</header>
+
+<!-- ══════════════════════════════════════════════════════════
+     STAFF VIEW
+══════════════════════════════════════════════════════════ -->
+<div id="view-staff" class="view active">
+
+  <div class="card">
+    <div class="card-title">Vehicle Check</div>
+
+    <label>Email Address *</label>
+    <input type="email" id="s-email" placeholder="your@email.com" autocomplete="email">
+
+    <label>Vehicle *</label>
+    <select id="s-vehicle">
+      <option value="">— Select vehicle —</option>
+    </select>
+
+    <label>Action *</label>
+    <div class="action-toggle">
+      <button class="action-btn" id="btn-checkout" onclick="selectAction('CHECKOUT')">▶ Check Out</button>
+      <button class="action-btn" id="btn-checkin"  onclick="selectAction('CHECKIN')">◼ Check In</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Required Photos</div>
+    <div class="photo-grid" id="required-photos">
+      <!-- injected by JS -->
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Additional Photos <span style="color:var(--muted);font-weight:400">(up to 4)</span></div>
+    <div class="photo-grid" id="additional-photos">
+      <!-- injected by JS -->
+    </div>
+  </div>
+
+  <div class="progress-wrap" id="submit-progress">
+    <div class="progress-bar"><div class="progress-fill" id="prog-fill"></div></div>
+    <div class="progress-label" id="prog-label">Uploading…</div>
+  </div>
+
+  <button class="btn btn-accent btn-full" id="submit-btn" onclick="submitForm()">Submit</button>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     HISTORY VIEW
+══════════════════════════════════════════════════════════ -->
+<div id="view-history" class="view">
+
+  <div class="card">
+    <div class="card-title">Vehicle Logs</div>
+    <label>Select Vehicle</label>
+    <select id="h-vehicle" onchange="loadHistory()">
+      <option value="">— Select vehicle —</option>
+    </select>
+  </div>
+
+  <div id="history-list"><div class="empty">Select a vehicle to view logs.</div></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     ADMIN VIEW
+══════════════════════════════════════════════════════════ -->
+<div id="view-admin" class="view">
+
+  <div class="card">
+    <div class="card-title">Add Vehicle</div>
+
+    <label>License Plate *</label>
+    <input type="text" id="a-plate" placeholder="ABC-1234" style="text-transform:uppercase">
+
+    <label>Color *</label>
+    <div class="color-row">
+      <input type="color" id="a-color-swatch" value="#6b7280" onchange="syncColor(this)">
+      <input type="text"  id="a-color-text"   placeholder="e.g. Silver, Navy Blue" oninput="syncColorText(this)">
+    </div>
+
+    <button class="btn btn-accent btn-full" onclick="addVehicle()">Add Vehicle</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Fleet</div>
+    <div id="vehicle-list"><div class="empty">No vehicles added.</div></div>
+    <a id="ss-link" class="ss-link" href="#" target="_blank" style="display:none">
+      ↗ Open Spreadsheet
+    </a>
+  </div>
+</div>
+
+<!-- ── Lightbox ── -->
+<div id="lightbox" onclick="closeLightbox()">
+  <button id="lightbox-close" onclick="closeLightbox()">✕</button>
+  <img id="lightbox-img" src="" alt="">
+</div>
+
+<!-- ── Admin PIN Modal ── -->
+<div id="pin-modal">
+  <div class="pin-box">
+    <h2>Admin Access</h2>
+    <p>Enter PIN to continue. First login sets the PIN.</p>
+    <label>PIN</label>
+    <input type="password" class="pin-input" id="pin-input" maxlength="8" placeholder="••••••"
+      onkeydown="if(event.key==='Enter') verifyPin()">
+    <button class="btn btn-accent btn-full" onclick="verifyPin()">Continue</button>
+  </div>
+</div>
+
+<!-- ── Toast ── -->
+<div id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════════════
+var vehicles   = [];
+var selAction  = null;
+var photoData  = {};    // slot-id → { base64, dataUrl }
+var adminUnlocked = false;
+
+var REQUIRED_SLOTS = [
+  { id: 'frontDriver',    label: 'Front Driver'    },
+  { id: 'rearDriver',     label: 'Rear Driver'      },
+  { id: 'frontPassenger', label: 'Front Passenger'  },
+  { id: 'rearPassenger',  label: 'Rear Passenger'   }
+];
+
+var ADDITIONAL_SLOTS = [
+  { id: 'additional1', label: 'Extra 1' },
+  { id: 'additional2', label: 'Extra 2' },
+  { id: 'additional3', label: 'Extra 3' },
+  { id: 'additional4', label: 'Extra 4' }
+];
+
+// ══════════════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════════════
+window.onload = function () {
+  buildPhotoSlots('required-photos',    REQUIRED_SLOTS,   true);
+  buildPhotoSlots('additional-photos',  ADDITIONAL_SLOTS, false);
+  loadVehicles();
+};
+
+function loadVehicles() {
+  google.script.run
+    .withSuccessHandler(function (r) {
+      if (!r.success) return;
+      vehicles = r.vehicles || [];
+      populateSelects();
+      renderVehicleList();
+    })
+    .getVehicles();
+}
+
+function populateSelects() {
+  ['s-vehicle', 'h-vehicle'].forEach(function (id) {
+    var sel = document.getElementById(id);
+    var cur = sel.value;
+    sel.innerHTML = '<option value="">— Select vehicle —</option>';
+    vehicles.forEach(function (v) {
+      var opt = document.createElement('option');
+      opt.value = v.id;
+      opt.textContent = v.plate + '  ·  ' + v.color;
+      sel.appendChild(opt);
+    });
+    sel.value = cur;
+  });
+}
+
+// ══════════════════════════════════════════════════════════
+//  TAB NAVIGATION
+// ══════════════════════════════════════════════════════════
+function switchTab(tab) {
+  document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('active'); });
+  document.querySelectorAll('.nav-tab').forEach(function (t) { t.classList.remove('active'); });
+  document.getElementById('view-' + tab).classList.add('active');
+  var tabs = document.querySelectorAll('.nav-tab');
+  var map  = { staff: 0, history: 1, admin: 2 };
+  if (map[tab] !== undefined) tabs[map[tab]].classList.add('active');
+}
+
+function openAdmin() {
+  if (adminUnlocked) { switchTab('admin'); return; }
+  document.getElementById('pin-modal').classList.add('open');
+  document.getElementById('pin-input').value = '';
+  setTimeout(function () { document.getElementById('pin-input').focus(); }, 100);
+}
+
+function verifyPin() {
+  var pin = document.getElementById('pin-input').value.trim();
+  if (!pin) { showToast('Enter a PIN', 'error'); return; }
+  google.script.run
+    .withSuccessHandler(function (r) {
+      if (r.success) {
+        adminUnlocked = true;
+        document.getElementById('pin-modal').classList.remove('open');
+        switchTab('admin');
+        loadSsLink();
+        if (r.firstTime) showToast('PIN set — admin unlocked', 'success');
+        else showToast('Admin unlocked', 'success');
+      } else {
+        showToast('Incorrect PIN', 'error');
+        document.getElementById('pin-input').value = '';
+        document.getElementById('pin-input').focus();
+      }
+    })
+    .verifyAdminPin(pin);
+}
+
+function loadSsLink() {
+  google.script.run
+    .withSuccessHandler(function (r) {
+      if (r.success) {
+        var link = document.getElementById('ss-link');
+        link.href = r.url;
+        link.style.display = 'inline-flex';
+      }
+    })
+    .getSpreadsheetUrl();
+}
+
+// ══════════════════════════════════════════════════════════
+//  PHOTO SLOTS
+// ══════════════════════════════════════════════════════════
+function buildPhotoSlots(containerId, slots, required) {
+  var wrap = document.getElementById(containerId);
+  wrap.innerHTML = '';
+  slots.forEach(function (s) {
+    var div       = document.createElement('div');
+    div.className = 'photo-slot' + (required ? ' required-slot empty-required' : '');
+    div.id        = 'slot-' + s.id;
+    div.innerHTML =
+      '<input type="file" accept="image/*" capture="environment" id="file-' + s.id + '"' +
+      ' onchange="handlePhoto(event,\'' + s.id + '\')">' +
+      '<div class="slot-placeholder">' +
+        '<svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">' +
+          '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>' +
+          '<circle cx="12" cy="13" r="4"/>' +
+        '</svg>' +
+        (required ? '<span class="req-badge">Required</span>' : '') +
+      '</div>' +
+      '<img class="slot-preview" id="prev-' + s.id + '" src="" alt="">' +
+      '<div class="slot-label">' + s.label + '</div>' +
+      '<button class="slot-clear" onclick="clearPhoto(event,\'' + s.id + '\')">✕</button>';
+    wrap.appendChild(div);
+  });
+}
+
+function handlePhoto(event, slotId) {
+  var file = event.target.files[0];
+  if (!file) return;
+  compressImage(file, 900, 0.75, function (base64, dataUrl) {
+    photoData[slotId] = { base64: base64, dataUrl: dataUrl };
+    var slot = document.getElementById('slot-' + slotId);
+    slot.classList.add('has-photo');
+    slot.classList.remove('empty-required');
+    document.getElementById('prev-' + slotId).src = dataUrl;
+  });
+}
+
+function clearPhoto(e, slotId) {
+  e.stopPropagation();
+  delete photoData[slotId];
+  var slot = document.getElementById('slot-' + slotId);
+  slot.classList.remove('has-photo');
+  var isRequired = REQUIRED_SLOTS.some(function (s) { return s.id === slotId; });
+  if (isRequired) slot.classList.add('empty-required');
+  document.getElementById('prev-' + slotId).src    = '';
+  document.getElementById('file-' + slotId).value  = '';
+}
+
+function compressImage(file, maxDim, quality, cb) {
+  var reader = new FileReader();
+  reader.onload = function (e) {
+    var img = new Image();
+    img.onload = function () {
+      var w = img.width, h = img.height;
+      if (w > maxDim || h > maxDim) {
+        if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+        else        { w = Math.round(w * maxDim / h); h = maxDim; }
+      }
+      var canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      var dataUrl = canvas.toDataURL('image/jpeg', quality);
+      var base64  = dataUrl.split(',')[1];
+      cb(base64, dataUrl);
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+// ══════════════════════════════════════════════════════════
+//  STAFF — ACTION TOGGLE
+// ══════════════════════════════════════════════════════════
+function selectAction(action) {
+  selAction = action;
+  var co = document.getElementById('btn-checkout');
+  var ci = document.getElementById('btn-checkin');
+  co.className = 'action-btn' + (action === 'CHECKOUT' ? ' selected-checkout' : '');
+  ci.className = 'action-btn' + (action === 'CHECKIN'  ? ' selected-checkin'  : '');
+}
+
+// ══════════════════════════════════════════════════════════
+//  STAFF — SUBMIT
+// ══════════════════════════════════════════════════════════
+function submitForm() {
+  var email     = document.getElementById('s-email').value.trim();
+  var vehicleId = document.getElementById('s-vehicle').value;
+
+  if (!email || !validateEmail(email)) { showToast('Valid email required', 'error'); return; }
+  if (!vehicleId)                       { showToast('Select a vehicle', 'error'); return; }
+  if (!selAction)                       { showToast('Select Check Out or Check In', 'error'); return; }
+
+  var missing = REQUIRED_SLOTS.filter(function (s) { return !photoData[s.id]; });
+  if (missing.length) {
+    missing.forEach(function (s) {
+      var slot = document.getElementById('slot-' + s.id);
+      if (slot) { slot.classList.add('empty-required'); }
+    });
+    showToast(missing.length + ' required photo(s) missing', 'error');
+    return;
+  }
+
+  var vehicle = vehicles.find(function (v) { return v.id === vehicleId; });
+  var btn     = document.getElementById('submit-btn');
+  btn.disabled = true;
+
+  setProgress(true, 0, 'Preparing…');
+
+  // Collect all slots to upload
+  var allSlots  = REQUIRED_SLOTS.concat(ADDITIONAL_SLOTS);
+  var toUpload  = allSlots.filter(function (s) { return photoData[s.id]; });
+  var uploaded  = {};
+  var done      = 0;
+
+  function uploadNext(idx) {
+    if (idx >= toUpload.length) {
+      finalize();
+      return;
+    }
+    var s = toUpload[idx];
+    var ts = Date.now();
+    var filename = vehicle.plate + '_' + s.id + '_' + ts + '.jpg';
+    setProgress(true, Math.round((idx / toUpload.length) * 80), 'Uploading ' + s.label + '…');
+    google.script.run
+      .withSuccessHandler(function (r) {
+        if (r.success) {
+          uploaded[s.id] = r.url;
+        }
+        uploadNext(idx + 1);
+      })
+      .withFailureHandler(function () {
+        uploadNext(idx + 1);
+      })
+      .saveImage(photoData[s.id].base64, filename);
+  }
+
+  function finalize() {
+    setProgress(true, 90, 'Saving log…');
+    var logData = {
+      email          : email,
+      vehicleId      : vehicleId,
+      plate          : vehicle.plate,
+      color          : vehicle.color,
+      action         : selAction,
+      frontDriver    : uploaded.frontDriver    || '',
+      rearDriver     : uploaded.rearDriver     || '',
+      frontPassenger : uploaded.frontPassenger || '',
+      rearPassenger  : uploaded.rearPassenger  || '',
+      additional1    : uploaded.additional1    || '',
+      additional2    : uploaded.additional2    || '',
+      additional3    : uploaded.additional3    || '',
+      additional4    : uploaded.additional4    || ''
+    };
+
+    google.script.run
+      .withSuccessHandler(function (r) {
+        setProgress(true, 100, 'Done!');
+        if (r.success) {
+          showToast(selAction === 'CHECKOUT' ? '✓ Checked out' : '✓ Checked in', 'success');
+          resetForm();
+        } else {
+          showToast('Save failed — try again', 'error');
+        }
+        btn.disabled = false;
+        setTimeout(function () { setProgress(false, 0, ''); }, 1200);
+      })
+      .withFailureHandler(function (e) {
+        showToast('Error: ' + e.message, 'error');
+        btn.disabled = false;
+        setProgress(false, 0, '');
+      })
+      .submitLog(logData);
+  }
+
+  uploadNext(0);
+}
+
+function resetForm() {
+  document.getElementById('s-email').value      = '';
+  document.getElementById('s-vehicle').value    = '';
+  selAction = null;
+  document.getElementById('btn-checkout').className = 'action-btn';
+  document.getElementById('btn-checkin').className  = 'action-btn';
+  photoData = {};
+  var allSlots = REQUIRED_SLOTS.concat(ADDITIONAL_SLOTS);
+  allSlots.forEach(function (s) {
+    var slot = document.getElementById('slot-' + s.id);
+    if (!slot) return;
+    slot.classList.remove('has-photo');
+    if (REQUIRED_SLOTS.some(function (r) { return r.id === s.id; })) {
+      slot.classList.add('empty-required');
+    }
+    var prev = document.getElementById('prev-' + s.id);
+    if (prev) prev.src = '';
+    var fi = document.getElementById('file-' + s.id);
+    if (fi) fi.value = '';
+  });
+}
+
+function setProgress(visible, pct, label) {
+  var wrap  = document.getElementById('submit-progress');
+  var fill  = document.getElementById('prog-fill');
+  var lbl   = document.getElementById('prog-label');
+  wrap.className = 'progress-wrap' + (visible ? ' visible' : '');
+  fill.style.width = pct + '%';
+  lbl.textContent  = label;
+}
+
+// ══════════════════════════════════════════════════════════
+//  ADMIN — VEHICLES
+// ══════════════════════════════════════════════════════════
+function syncColor(swatch) {
+  document.getElementById('a-color-text').placeholder = swatch.value;
+}
+
+function syncColorText(input) {
+  // no-op — text is authoritative
+}
+
+function addVehicle() {
+  var plate = document.getElementById('a-plate').value.trim().toUpperCase();
+  var color = document.getElementById('a-color-text').value.trim();
+  if (!plate) { showToast('Enter license plate', 'error'); return; }
+  if (!color) { showToast('Enter color', 'error'); return; }
+
+  google.script.run
+    .withSuccessHandler(function (r) {
+      if (r.success) {
+        showToast('Vehicle added', 'success');
+        document.getElementById('a-plate').value = '';
+        document.getElementById('a-color-text').value = '';
+        loadVehicles();
+      } else {
+        showToast('Error: ' + r.error, 'error');
+      }
+    })
+    .addVehicle(plate, color);
+}
+
+function deleteVehicle(id) {
+  if (!confirm('Delete this vehicle?')) return;
+  google.script.run
+    .withSuccessHandler(function (r) {
+      if (r.success) { showToast('Vehicle removed', 'success'); loadVehicles(); }
+      else { showToast('Error: ' + r.error, 'error'); }
+    })
+    .deleteVehicle(id);
+}
+
+function renderVehicleList() {
+  var wrap = document.getElementById('vehicle-list');
+  if (!vehicles.length) {
+    wrap.innerHTML = '<div class="empty">No vehicles added.</div>';
+    return;
+  }
+  wrap.innerHTML = vehicles.map(function (v) {
+    return '<div class="vehicle-row">' +
+      '<div class="vehicle-plate">' + esc(v.plate) + '</div>' +
+      '<div class="vehicle-color-text">' + esc(v.color) + '</div>' +
+      '<button class="del-btn" onclick="deleteVehicle(\'' + esc(v.id) + '\')" title="Remove">✕</button>' +
+      '</div>';
+  }).join('');
+}
+
+// ══════════════════════════════════════════════════════════
+//  HISTORY
+// ══════════════════════════════════════════════════════════
+function loadHistory() {
+  var vehicleId = document.getElementById('h-vehicle').value;
+  var wrap      = document.getElementById('history-list');
+  if (!vehicleId) {
+    wrap.innerHTML = '<div class="empty">Select a vehicle to view logs.</div>';
+    return;
+  }
+  wrap.innerHTML = '<div class="empty">Loading…</div>';
+  google.script.run
+    .withSuccessHandler(function (r) {
+      if (!r.success) { wrap.innerHTML = '<div class="empty">Failed to load.</div>'; return; }
+      if (!r.logs.length) { wrap.innerHTML = '<div class="empty">No logs for this vehicle.</div>'; return; }
+      wrap.innerHTML = r.logs.map(function (log) {
+        var thumbs = log.photos.map(function (p) {
+          return '<div class="thumb-wrap">' +
+            '<img src="' + esc(p.url) + '" alt="' + esc(p.label) + '" loading="lazy"' +
+            ' onclick="openLightbox(\'' + esc(p.url) + '\')">' +
+            '<div class="thumb-label">' + esc(p.label) + '</div>' +
+            '</div>';
+        }).join('');
+        return '<div class="log-entry">' +
+          '<div class="log-header">' +
+            '<span class="log-action ' + log.action + '">' + log.action + '</span>' +
+            '<span class="log-ts">' + esc(log.timestamp) + '</span>' +
+            '<span class="log-email">' + esc(log.email) + '</span>' +
+          '</div>' +
+          (thumbs ? '<div class="thumb-grid">' + thumbs + '</div>' : '<div style="font-size:11px;color:var(--muted)">No photos</div>') +
+          '</div>';
+      }).join('');
+    })
+    .getVehicleLogs(vehicleId);
+}
+
+// ══════════════════════════════════════════════════════════
+//  LIGHTBOX
+// ══════════════════════════════════════════════════════════
+function openLightbox(url) {
+  document.getElementById('lightbox-img').src = url;
+  document.getElementById('lightbox').classList.add('open');
+}
+
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('open');
+  document.getElementById('lightbox-img').src = '';
+}
+
+// ══════════════════════════════════════════════════════════
+//  UTILITIES
+// ══════════════════════════════════════════════════════════
+function validateEmail(e) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+}
+
+function esc(str) {
+  if (!str) return '';
+  return String(str)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;')
+    .replace(/'/g,'&#39;');
+}
+
+var toastTimer;
+function showToast(msg, type) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className   = 'show ' + (type || '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.className = ''; }, 3000);
+}
+</script>
+</body>
+</html>
